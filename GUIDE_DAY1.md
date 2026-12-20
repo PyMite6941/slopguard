@@ -1,61 +1,72 @@
-# SlopGuard day 1 guide
+# SlopGuard day 1 guide (JavaScript)
 
-Today's goal: given a dependency file, say which packages don't exist or are brand new. That works now. This guide walks through how, then gives you day 2 to build yourself.
+Today's goal works now: given a dependency file, say which packages don't exist or are brand new. This guide walks through how, then gives you day 2 to build yourself.
 
 ## How the pieces fit
 ```
 requirements.txt / package.json
         |
-   parsers.py   -> list of Dependency(name, ecosystem, file, line)
+   src/parsers.js   -> list of { name, ecosystem, source, line }
         |
-   registry.py  -> PackageInfo(exists?, created when?)   [asks PyPI / npm over HTTPS]
+   src/registry.js  -> { exists, created }      asks npm / PyPI with fetch
         |
-   checks.py    -> list of Finding(level, message)        [one function per rule]
+   src/checks.js    -> list of findings          one function per rule
         |
-   cli.py       -> prints the report, exit code 1 if anything is HIGH
+   src/cli.js       -> prints the report, exit code 1 if anything is HIGH
+        |
+   bin/slopguard.js -> the command npm installs
 ```
-Each file does one job. That makes each part easy to test on its own.
+Each file does one job, so each part is easy to test on its own. The Python version in `python/` has the same shape, so you can read the two side by side.
 
-## 1. parsers.py: reading the files
-- `requirements.txt` lines look like `flask[async]==3.0.0 ; python_version >= "3.9"`. We only want `flask`. The regex `^\s*([A-Za-z0-9][A-Za-z0-9._-]*)` grabs the name at the start and ignores the rest.
-- Lines starting with `-` (like `-r other.txt`), URLs and local paths are skipped, because they aren't package names on PyPI.
-- `package.json` is JSON, so `json.loads` does the work. We read four sections: dependencies, devDependencies, optionalDependencies, peerDependencies.
+## 1. package.json: what makes it an npm package
+- `"type": "module"` lets every file use `import` / `export`.
+- `"bin": { "slopguard": "bin/slopguard.js" }` tells npm to create a `slopguard` command when someone installs it.
+- `"files": ["bin", "src"]` means only those folders get published. Tests and examples stay out.
+- `bin/slopguard.js` starts with `#!/usr/bin/env node`. That first line tells the computer to run the file with Node.
 
-## 2. registry.py: asking PyPI and npm
-- PyPI has a free JSON page for every package: `https://pypi.org/pypi/<name>/json`. npm has `https://registry.npmjs.org/<name>`.
-- The key idea: **a 404 (not found) means the package doesn't exist.** That one fact is the main slopsquatting check.
-- To find a package's age: on PyPI we take the oldest upload time across all releases; on npm we read `time.created`.
-- `urllib` is Python's built-in way to make web requests, so there's nothing to `pip install`. We set a `User-Agent` and a 10-second timeout so one slow request can't freeze the tool.
-- If the network fails, we return `error=...` instead of crashing. The report then shows an INFO line, not a false "missing".
+## 2. src/parsers.js: reading the files
+- `requirements.txt` lines look like `flask[async]==3.0.0 ; python_version >= "3.9"`. The regex `^\s*([A-Za-z0-9][A-Za-z0-9._-]*)` grabs `flask` at the start and ignores the rest.
+- Lines starting with `-` (like `-r other.txt`), URLs and local paths are skipped.
+- `package.json` is JSON, so `JSON.parse` does the work. Four sections are read.
+- `data[section] ?? {}` means "use an empty object if that section is missing", so a file with no devDependencies doesn't crash.
 
-## 3. checks.py: rules
-- Each rule is a small function: it gets one `PackageInfo` and returns a `Finding` or `None`.
-- `RULES = [rule_missing, rule_too_new]` is the list that runs. **To add a check, write a function and add it to this list.** Nothing else changes.
-- `now` is passed in instead of read inside the rule. That's what lets the tests use a fixed date (Dec 20, 2026) and always give the same result.
+## 3. src/registry.js: asking npm and PyPI
+- **A 404 (not found) means the package doesn't exist.** That one fact is the main slopsquatting check.
+- `fetch` is built into Node 18+, so nothing to install. `AbortSignal.timeout(10_000)` stops waiting after 10 seconds.
+- Age: on PyPI, the oldest upload across all releases; on npm, `time.created`.
+- `lookup` takes a `fetchImpl` argument. Normally it's the real `fetch`. Tests pass a fake one that returns a 404 or a 200 instantly, so tests never need the internet.
+- `async` / `await`: asking a registry takes time, so the function returns a Promise. `await` waits for it without freezing the program.
 
-## 4. cli.py: the command
-- `argparse` turns `python -m slopguard a.txt b.json` into a list of files.
-- `__main__.py` is what makes `python -m slopguard` work.
-- It returns exit code 1 when anything is HIGH. A GitHub Action (day 4) uses that to mark the check as failed.
+## 4. src/checks.js: rules
+- Each rule is a small function: it gets one package's info and returns a finding or `null`.
+- `RULES = [ruleMissing, ruleTooNew]` is the list that runs. **To add a check, write a function and add it to this list.**
+- `now` is passed in, so tests can use a fixed date (Dec 20, 2026) and always get the same result.
 
-## 5. tests/
-- The tests don't touch the internet: they feed in fake registry data. That's why they run in milliseconds and never break because PyPI is slow.
-- Run: `python -m unittest discover tests`. 8 tests pass today.
+## 5. src/cli.js: the command
+- `parseArgs` (built into Node) reads `--json`, `--help`, `--version` and the file names.
+- `Promise.all(deps.map(...))` asks about every package at the same time. Twenty packages take about as long as one.
+- `--json` prints machine-readable output; the GitHub Action (day 4) will use it.
+
+## 6. Tests
+- `npm test` runs `node --test`, which finds files ending in `.test.js`. 11 tests pass, offline.
 
 ## Try it
 ```
-python -m slopguard examples/requirements.txt examples/package.json
+npm run demo
 ```
-Expected: two HIGH warnings, for the two made-up packages planted in `examples/`.
+Expected: two HIGH warnings, for the two made-up packages in `examples/`.
+
+To see exactly what npm would publish: `npm pack --dry-run`.
 
 ## Day 2: your turn (look-alike names)
-Goal: warn when a package name is one or two letters away from a popular one, like `reqeusts` vs `requests`.
+Goal: warn when a name is one or two letters away from a popular one, like `expres` vs `express` or `reqeusts` vs `requests`.
 
-1. Make `slopguard/popular.py` with a list of about 100 popular PyPI names and 100 npm names (start by typing the ones you know; later you can load a bigger list).
-2. Write `edit_distance(a, b)`: the fewest single-letter inserts, deletes or swaps to turn `a` into `b`. This is the classic Levenshtein algorithm: a table where cell `[i][j]` = distance between the first `i` letters of `a` and the first `j` of `b`.
-3. Write `rule_lookalike(info, now)`: if the name isn't itself popular but is within distance 1 or 2 of a popular name, return a MEDIUM finding that names the popular package.
-4. Add it to `RULES` and write tests: `reqeusts` should warn, `requests` should not, `numpy` should not.
+1. Make `src/lookalike.js` that exports two lists: about 100 popular npm names and 100 popular PyPI names. Start with the ones you know.
+2. Write `export function editDistance(a, b)`: the fewest single-letter inserts, deletes or swaps to turn `a` into `b` (the Levenshtein distance).
+3. Write `export function ruleLookalike(info, now)`: if the name isn't itself popular but is within distance 1 or 2 of a popular name in the same ecosystem, return a MEDIUM finding that names the popular package.
+4. Import it in `src/checks.js` and add it to `RULES`.
+5. Add tests in `test/lookalike.test.js`: `expres` should warn, `express` should not, `react` should not.
 
-Hint for step 2: start with `prev = list(range(len(b) + 1))`, then for each letter of `a` build the next row from the one before.
+Hint for step 2: keep one row of numbers. Start with `let prev = Array.from({ length: b.length + 1 }, (_, j) => j)`, then for each letter of `a` build the next row from `prev`. Each cell is the smallest of: the cell above + 1, the cell to the left + 1, or the diagonal cell + (0 if the letters match, else 1).
 
-If you get stuck, ask me and I'll check your code rather than write it.
+Send me your code when you're done and I'll review it without rewriting it.

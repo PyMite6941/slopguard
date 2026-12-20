@@ -7,7 +7,7 @@ from slopguard.checks import run_checks
 from slopguard.parsers import parse_package_json, parse_requirements
 from slopguard.registry import PackageInfo, npm_created, pypi_created
 
-EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
+EXAMPLES = Path(__file__).resolve().parent.parent.parent / "examples"
 NOW = datetime(2026, 12, 20, tzinfo=timezone.utc)
 
 

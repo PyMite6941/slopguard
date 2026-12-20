@@ -1,0 +1,15 @@
+{
+  "name": "@pymite6941/slopguard",
+  "version": "0.1.0",
+  "description": "Flag fake or brand-new npm and PyPI packages in your dependency files before you install them (slopsquatting checker).",
+  "type": "module",
+  "bin": { "slopguard": "bin/slopguard.js" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/slopguard.js examples/requirements.txt examples/package.json"
+  },
+  "keywords": ["security", "supply-chain", "slopsquatting", "npm", "pypi", "dependencies", "typosquatting"],
+  "license": "MIT"
+}
