@@ -1,0 +1,5 @@
+# A demo file with one real package and one made-up one.
+requests>=2.31
+flask[async]==3.0.0 ; python_version >= "3.9"
+fastjson-secure-utils==1.0   # not a real package (planted for the demo)
+-r other-requirements.txt

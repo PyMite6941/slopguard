@@ -1,0 +1,5 @@
+{
+  "name": "demo",
+  "dependencies": { "express": "^4.19.0", "@types/node": "^20.0.0" },
+  "devDependencies": { "react-hooks-super-helper-ai": "1.0.0" }
+}
