@@ -70,3 +70,16 @@ Goal: warn when a name is one or two letters away from a popular one, like `expr
 Hint for step 2: keep one row of numbers. Start with `let prev = Array.from({ length: b.length + 1 }, (_, j) => j)`, then for each letter of `a` build the next row from `prev`. Each cell is the smallest of: the cell above + 1, the cell to the left + 1, or the diagonal cell + (0 if the letters match, else 1).
 
 Send me your code when you're done and I'll review it without rewriting it.
+
+## Bonus: the AI image check (src/image.js)
+`slopguard image picture.png` reads the bytes of an image file to find signs it was AI-made.
+
+How image files store hidden data:
+- **PNG** is a list of "chunks": 4 bytes of length, 4 letters of type, the data, then a checksum. `IHDR` holds the size, `tEXt` / `iTXt` hold text (Stable Diffusion saves its settings in a `tEXt` chunk called `parameters`), and `caBX` holds Content Credentials.
+- **JPEG** is a list of "segments" that start with the byte `0xFF` and a marker. `APP1` holds EXIF (camera and Software fields) or XMP (an XML block), `APP11` holds Content Credentials.
+- **EXIF** is a tiny TIFF file: a header that says which byte order it uses (`II` = little-endian, `MM` = big-endian), then a table of tagged values. Tag `0x0131` is Software.
+- **Content Credentials (C2PA)** are a signed record of how a picture was made. OpenAI, Adobe, Google and others add them to AI images. We find the record and read its text; we don't check the signature.
+
+Fun fact you'll see in the demo: the example image got real Content Credentials from the tool that saved it, and SlopGuard spots them.
+
+What it can't do yet: read watermarks hidden in the pixels (SynthID), or judge how the picture looks. Those would need image decoding plus a trained model. That could be an optional plugin later, so the main tool stays small and free of dependencies.
