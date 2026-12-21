@@ -5,6 +5,7 @@ import { parseFile } from "./parsers.js";
 import { lookup } from "./registry.js";
 import { runChecks } from "./checks.js";
 import { checkImageFile } from "./image.js";
+import { serve } from "./mcp.js";
 
 const LABELS = { HIGH: "[HIGH]  ", MEDIUM: "[MEDIUM]", LOW: "[LOW]   ", INFO: "[INFO]  " };
 const HELP = `Usage:
@@ -12,6 +13,8 @@ const HELP = `Usage:
       Flags packages that don't exist (HIGH) or were first published under 30 days ago (MEDIUM).
   slopguard image [--json] <picture.png | .jpg | .webp> ...
       Reads an image's hidden data and says whether it looks AI-made.
+  slopguard mcp
+      Runs as an MCP server on stdio, so AI coding agents can call SlopGuard as a tool.
 
 Exit codes: 0 = fine, 1 = a HIGH warning was found (or an image is likely AI-made), 2 = usage error.`;
 
@@ -36,6 +39,10 @@ export async function main(argv = process.argv.slice(2), out = console) {
     return values.help ? 0 : 2;
   }
 
+  if (positionals[0] === "mcp") {
+    serve();
+    return new Promise(() => {}); // keep running until the agent closes the connection
+  }
   if (positionals[0] === "image") return imageMode(positionals.slice(1), values.json, out);
 
   const deps = positionals.flatMap(parseFile);
