@@ -117,7 +117,7 @@ SlopGuard is my entry for [GenHacks](https://genhacks-open.devpost.com/), a free
 ### Rules checklist
 - [x] New project, started after the hackathon began
 - [x] AI tools listed (see "Disclosure: built with AI" below)
-- [x] Code in a repository judges can open (make it public before submitting)
+- [x] Code in a public GitHub repository
 - [ ] Demo video, up to 3 minutes, on YouTube or Vimeo with embedding on
 - [ ] Devpost project page: what it does, how it was built, tools used, track
 
