@@ -111,7 +111,7 @@ SlopGuard is my entry for [GenHacks](https://genhacks-open.devpost.com/), a free
 
 ### How it lines up with the judging (25% each)
 - **Impact:** blocks a supply-chain attack that grows as more people code with AI, and helps people tell when an image is AI-made.
-- **Technical execution:** reads npm and PyPI registries, parses PNG, JPEG and WebP files byte by byte, speaks MCP over stdio, all with no dependencies; 29 offline tests.
+- **Technical execution:** reads npm and PyPI registries, parses PNG, JPEG and WebP files byte by byte, speaks MCP over stdio, all with no dependencies; 32 offline tests.
 - **Creativity:** one small tool for two kinds of AI slop, code and images, that AI agents can use on themselves.
 - **Presentation:** a 3-minute demo video and this README.
 
