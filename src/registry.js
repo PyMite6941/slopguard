@@ -56,7 +56,12 @@ export async function lookup(name, ecosystem, fetchImpl = fetch) {
   }
   if (response.status === 404) return base;
   if (!response.ok) return { ...base, error: `HTTP ${response.status}` };
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json(); // can still fail: a timeout or a cut-off reply
+  } catch (err) {
+    return { ...base, error: err.message ?? String(err) };
+  }
   const created = ecosystem === "pypi" ? pypiCreated(data) : npmCreated(data);
   return { ...base, exists: true, created };
 }

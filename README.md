@@ -35,6 +35,8 @@ Exit code 1 means a HIGH warning was found (or an image is likely AI-made), so a
 | MEDIUM | The package's first version is less than 30 days old. |
 | INFO | The registry couldn't be reached, so the package wasn't checked. |
 
+Dependencies that don't come from a registry (local folders, workspaces, git and URLs) are skipped.
+
 ### Image checks
 Works on PNG, JPEG and WebP.
 | Level | Sign |
@@ -69,7 +71,7 @@ Example setup for an MCP client that reads a JSON config (Claude Desktop, Cursor
   }
 }
 ```
-Before the package is on npm, point `command` at `node` and `args` at `["/path/to/slopguard/bin/slopguard.js", "mcp"]`.
+To run it from a clone of this repo instead, point `command` at `node` and `args` at `["/path/to/slopguard/bin/slopguard.js", "mcp"]`.
 
 ## What's done and what's next
 Done:
@@ -77,18 +79,17 @@ Done:
 - Image metadata checks (IPTC label, Content Credentials, generator settings, tool names)
 - Command line with text and JSON output
 - MCP server with three tools
-- 29 offline tests
+- 32 offline tests
 
 Next:
 - Look-alike name check (`expres` vs `express`)
 - Download counts and a combined risk score
 - `slopguard add <pkg>`: check a package, then install it only if it passes
 - GitHub Action that comments on pull requests
-- Publish to npm
 
 ## Develop
 ```
-npm test        # 29 offline tests, no internet needed
+npm test        # 32 offline tests, no internet needed
 npm run demo    # runs against examples/
 ```
 The first version, written in Python, is in `python/` for reference.

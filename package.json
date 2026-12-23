@@ -1,15 +1,21 @@
 {
   "name": "@pymite6941/slopguard",
   "version": "0.1.0",
-  "description": "Flag fake or brand-new npm and PyPI packages in your dependency files before you install them (slopsquatting checker).",
+  "description": "Catch AI slop: flags made-up or brand-new npm and PyPI packages before you install them, and spots AI-made images from their metadata. CLI and MCP server.",
   "type": "module",
   "bin": { "slopguard": "bin/slopguard.js" },
   "files": ["bin", "src"],
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test",
+    "prepublishOnly": "npm test",
     "demo": "node bin/slopguard.js examples/requirements.txt examples/package.json"
   },
-  "keywords": ["security", "supply-chain", "slopsquatting", "npm", "pypi", "dependencies", "typosquatting"],
+  "keywords": ["security", "supply-chain", "slopsquatting", "npm", "pypi", "dependencies", "typosquatting", "ai-generated", "c2pa", "mcp", "mcp-server", "cli"],
+  "author": "PyMite6941",
+  "homepage": "https://github.com/PyMite6941/slopguard#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/PyMite6941/slopguard.git" },
+  "bugs": { "url": "https://github.com/PyMite6941/slopguard/issues" },
+  "publishConfig": { "access": "public" },
   "license": "MIT"
 }
