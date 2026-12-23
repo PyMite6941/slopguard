@@ -94,12 +94,40 @@ npm run demo    # runs against examples/
 ```
 The first version, written in Python, is in `python/` for reference.
 
+## Built for GenHacks
+SlopGuard is my entry for [GenHacks](https://genhacks-open.devpost.com/), a free online hackathon for students on Devpost.
+
+| | |
+|---|---|
+| Track | AI, Agentic Systems, Cybersecurity, and Dev Tools |
+| Built | Started Dec 20, 2026, after the hackathon opened on Nov 1 (the first commit in this repo shows the date) |
+| Team | Solo |
+| Deadline | Dec 26, 2026, 5:00 PM Eastern Time |
+
+### Why it fits the track
+- **AI:** it catches mistakes AI tools make (invented package names, unlabelled AI images), and AI agents can call it themselves over MCP.
+- **Cybersecurity:** slopsquatting is a real supply-chain attack; SlopGuard stops it before `npm install` or `pip install` runs.
+- **Dev tools:** a zero-dependency command line, JSON output for CI, and an MCP server for coding agents.
+
+### How it lines up with the judging (25% each)
+- **Impact:** blocks a supply-chain attack that grows as more people code with AI, and helps people tell when an image is AI-made.
+- **Technical execution:** reads npm and PyPI registries, parses PNG, JPEG and WebP files byte by byte, speaks MCP over stdio, all with no dependencies; 32 offline tests.
+- **Creativity:** one small tool for two kinds of AI slop, code and images, that AI agents can use on themselves.
+- **Presentation:** a 3-minute demo video and this README.
+
+### Rules checklist
+- [x] New project, started after the hackathon began
+- [x] AI tools listed (see "Disclosure: built with AI" below)
+- [x] Code in a public GitHub repository
+- [ ] Demo video, up to 3 minutes, on YouTube or Vimeo with embedding on
+- [ ] Devpost project page: what it does, how it was built, tools used, track
+
 ## Disclosure: built with AI
 I'm building SlopGuard with help from AI. Claude (by Anthropic) wrote much of the starter code, the JavaScript port, the image and MCP features, the tests and these docs, working from my instructions. I review the code, decide what goes in, and write parts myself.
 
 It's fair to point out that a tool against AI slop is being built with AI. The aim isn't to avoid AI. It's to use it with care: check what it produces, and catch the mistakes it makes, like inventing package names.
 
-GenHacks asks entrants to list AI tools; this section is that list.
+GenHacks asks entrants to list the AI tools they used; this section is that list.
 
 ## Contributing
 See [CONTRIBUTING.md](CONTRIBUTING.md).
