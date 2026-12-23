@@ -1,0 +1,3 @@
+# Always LF: the published files must run on macOS and Linux even when packed on Windows.
+* text=auto eol=lf
+*.png binary

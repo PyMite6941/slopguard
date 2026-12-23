@@ -1,6 +1,9 @@
 // Offline tests: no internet needed. Run with  npm test  (or  node --test)
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseRequirements, parsePackageJson } from "../src/parsers.js";
 import { pypiCreated, npmCreated, registryUrl, lookup } from "../src/registry.js";
@@ -69,4 +72,30 @@ test("lookup reads the created date from a 200", async () => {
   const info = await lookup("express", "npm", fake200);
   assert.equal(info.exists, true);
   assert.equal(info.created.getUTCFullYear(), 2012);
+});
+
+function depNames(dependencies) {
+  const file = join(mkdtempSync(join(tmpdir(), "sg-")), "package.json");
+  writeFileSync(file, JSON.stringify({ dependencies }));
+  return parsePackageJson(file).map((d) => d.name);
+}
+
+test("local, workspace, git and URL dependencies are not looked up", () => {
+  assert.deepEqual(depNames({
+    a: "workspace:*", b: "file:../b", c: "link:../c", d: "git+ssh://git@github.com/u/d.git", e: "github:u/e",
+    f: "user/repo#main", g: "https://example.com/g.tgz", h: "../h", i: "git@github.com:u/i.git",
+    keep1: "^1.0.0", keep2: "latest", keep3: "", keep4: ">=1 <3", keep5: "catalog:",
+  }), ["keep1", "keep2", "keep3", "keep4", "keep5"]);
+});
+
+test("npm aliases check the package that really gets installed", () => {
+  assert.deepEqual(depNames({ mine: "npm:react@^18.0.0", scoped: "npm:@types/node@20", bare: "npm:lodash" }),
+    ["react", "@types/node", "lodash"]);
+});
+
+test("a cut-off registry reply is an error, not a crash", async () => {
+  const info = await lookup("express", "npm", async () => new Response('{"time":', { status: 200 }));
+  assert.equal(info.exists, false);
+  assert.ok(info.error);
+  assert.deepEqual(runChecks([info], NOW).map((f) => f.level), ["INFO"]);
 });

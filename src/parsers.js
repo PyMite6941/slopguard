@@ -31,12 +31,21 @@ export function parseRequirements(path) {
 
 const NPM_SECTIONS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
 
+// Versions that don't come from the npm registry: local folders, workspaces, git and URLs.
+// Looking these names up on npm would give a false "does not exist" warning.
+const NOT_FROM_NPM = /^(file|link|portal|workspace|git[a-z+]*|https?|ssh|bitbucket|gist):|^git@|^[\w.~-]*\//i;
+// "npm:real-name@^1.0.0" installs real-name under another name, so real-name is what to check.
+const NPM_ALIAS = /^npm:(@?[^@]+)/;
+
 /** @returns {Dependency[]} */
 export function parsePackageJson(path) {
   const data = JSON.parse(readFileSync(path, "utf8"));
   const deps = [];
   for (const section of NPM_SECTIONS) {
-    for (const name of Object.keys(data[section] ?? {})) {
+    for (const [key, version] of Object.entries(data[section] ?? {})) {
+      const spec = String(version).trim();
+      if (NOT_FROM_NPM.test(spec)) continue;
+      const name = NPM_ALIAS.exec(spec)?.[1] ?? key;
       deps.push({ name, ecosystem: "npm", source: path, line: 0 });
     }
   }
